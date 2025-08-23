@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Detector de Etapas del Duelo</title>
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    background-image: url('rr.jpeg'); 
+    background-size: cover;      
+    background-position: center; 
+    background-repeat: no-repeat;
+    background-attachment: fixed; 
+    color: #2f3640;
+    margin: 0;
+    padding: 0;
+}
+
+.recomendacion {
+    background-color: #e1f5fe;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 15px;
+    border-left: 6px solid #2196f3;
+    font-weight: 500;
+}
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #273c75;
+        }
+        p {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        form {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+        .pregunta {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #dcdde1;
+            border-radius: 5px;
+        }
+        button {
+            background: #44bd32;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+        button:hover {
+            background: #4cd137;
+        }
+        .resultado {
+            background: white;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 5px rgba(0,0,0,0.1);
+        }
+        pre {
+            background: #f1f2f6;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🕊 Detector de Etapas del Duelo</h1>
+        <p>Responde estas preguntas para identificar en qué etapa podrías estar.</p>
+        
+        <form id="formulario">
+            <div class="pregunta">
+                <label>1. ¿Qué sentiste al inicio de la pérdida?</label>
+                <input type="text" name="q1" required>
+            </div>
+            <div class="pregunta">
+                <label>2. ¿Cómo ha cambiado tu vida desde entonces?</label>
+                <input type="text" name="q2" required>
+            </div>
+            <div class="pregunta">
+                <label>3. ¿Qué pensamientos son más recurrentes ahora?</label>
+                <input type="text" name="q3" required>
+            </div>
+            <div class="pregunta">
+                <label>4. ¿Qué esperas que pase en el futuro?</label>
+                <input type="text" name="q4" required>
+            </div>
+            <div class="pregunta">
+                <label>5. ¿Cómo describes tu estado emocional actual?</label>
+                <input type="text" name="q5" required>
+            </div>
+            <button type="submit">Analizar</button>
+        </form>
+
+        <div id="resultado" class="resultado" style="display:none;"></div>
+    </div>
+
+    <script type="text/javascript" src="/eel.js"></script>
+   <script>
+    document.getElementById("formulario").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const respuestas = Array.from(new FormData(e.target).values());
+        const resultadoDiv = document.getElementById("resultado");
+        resultadoDiv.style.display = "block";
+
+        const resultado = await eel.detectar_etapa(respuestas)();
+
+        // Verificación de error
+        if (resultado.error) {
+            resultadoDiv.innerHTML = `
+                <h3 style="color: red;">⚠️ No se pudo analizar</h3>
+                <p>${resultado.mensaje}</p>
+            `;
+            return;
+        }
+
+        const emocionesFormateadas = formatearEmociones(resultado.analisis_emocional);
+
+        resultadoDiv.innerHTML = `
+            <h2>🧠 Etapa detectada: <strong>${resultado.etapa_sugerida}</strong></h2>
+            <p class="descripcion-etapa">${resultado.explicacion}</p>
+            <p><b>Confianza:</b> ${resultado.confianza}%</p>
+            <h3>📊 Emociones principales:</h3>
+            <pre>${emocionesFormateadas || "No se detectaron emociones relevantes."}</pre>
+            <h3>🛠️ Recomendaciones:</h3>
+            <div class="recomendacion">${resultado.recomendacion}</div>
+        `;
+    });
+
+    function formatearEmociones(emociones) {
+        const traduccion = {
+            fear: 'Miedo',
+            anger: 'Ira',
+            anticipation: 'Anticipación',
+            trust: 'Confianza',
+            surprise: 'Sorpresa',
+            positive: 'Positivo',
+            negative: 'Negativo',
+            sadness: 'Tristeza',
+            disgust: 'Disgusto',
+            joy: 'Alegría'
+        };
+
+        const emocionesArray = Object.entries(emociones)
+            .filter(([_, valor]) => valor > 0) // Elimina emociones con 0
+            .sort((a, b) => b[1] - a[1]); // Orden descendente
+
+        if (emocionesArray.length === 0) return "";
+
+        let resultadoStr = '';
+        for (const [clave, valor] of emocionesArray) {
+            const nombre = traduccion[clave] || clave;
+            const porcentaje = (valor * 100).toFixed(2);
+            resultadoStr += `${nombre}: ${porcentaje}%\n`; 
+        }
+        return resultadoStr;
+    }
+</script>
+
+</body>
+</html>
