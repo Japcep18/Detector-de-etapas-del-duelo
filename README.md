@@ -20,7 +20,7 @@ detector-etapas-duelo/
 ├─ sentimientos.html
 └─ README.md
 
-Autores
-Jose Peña — https://github.com/tu-usuario
+## Autores
+Jose Peña — https://github.com/Japcep18
 
-Manuel Hernandez — https://github.com/colaborador
+Manuel Hernandez
